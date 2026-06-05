@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TripVault — Family Trip Savings Ledger & Planner</title>
+  <meta name="theme-color" content="#7c3aed">
+  <!-- Google Fonts: Plus Jakarta Sans for UI & numbers, Playfair Display for accents -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient Glassmorphic Glow Blobs -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation / Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo">
+          <i data-lucide="compass" class="logo-icon"></i>
+        </div>
+        <div class="brand-text">
+          <h1>TripVault</h1>
+          <span>Family Savings Hub</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Target Goal Config -->
+        <div class="config-group">
+          <label for="goal-selector">Trip Timeline</label>
+          <div class="toggle-buttons" id="goal-selector">
+            <button class="toggle-btn active" data-months="6">6 Months</button>
+            <button class="toggle-btn" data-months="9">9 Months</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <label for="rate-input">Monthly Share</label>
+          <div class="input-with-symbol">
+            <span class="currency-symbol">₹</span>
+            <input type="number" id="rate-input" value="1000" min="100" step="100" />
+          </div>
+        </div>
+
+        <!-- Access Level selector -->
+        <div class="config-group">
+          <label for="admin-toggle">Access Level</label>
+          <div class="toggle-buttons" id="admin-toggle">
+            <button class="toggle-btn active" data-admin="true">Admin (Prasant)</button>
+            <button class="toggle-btn" data-admin="false">Member</button>
+          </div>
+        </div>
+
+        <button id="backup-btn" class="icon-btn" title="Backup & Restore Data">
+          <i data-lucide="database"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid">
+      
+      <!-- Hero Banner Card -->
+      <div class="hero-banner card">
+        <div class="banner-content">
+          <h2>Your Indian Getaway Awaits</h2>
+          <p>Saving monthly to explore the heritage, beaches, and summits of India. Track progress, vote on destinations, and manage pools.</p>
+        </div>
+      </div>
+
+      <!-- Top Metrics Row -->
+      <section class="metrics-row">
+        <!-- Card 1: Total Pool -->
+        <div class="metric-card gold-glow">
+          <div class="metric-icon">
+            <i data-lucide="piggy-bank"></i>
+          </div>
+          <div class="metric-data">
+            <span class="metric-label">Total Savings Pool</span>
+            <div class="metric-value-container">
+              <span class="currency">₹</span>
+              <span class="value" id="total-pool">0</span>
+            </div>
+            <span class="metric-subtext" id="target-fraction">Target: ₹0</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Overall Progress -->
+        <div class="metric-card">
+          <div class="metric-icon">
+            <i data-lucide="trending-up"></i>
+          </div>
+          <div class="metric-data">
+            <span class="metric-label">Goal Completion</span>
+            <div class="progress-info">
+              <span class="percentage" id="goal-percentage">0%</span>
+              <span class="metric-subtext" id="active-members-count">5 Members</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar" id="pool-progress-bar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Current Month Status -->
+        <div class="metric-card">
+          <div class="metric-icon">
+            <i data-lucide="calendar-check"></i>
+          </div>
+          <div class="metric-data">
+            <span class="metric-label">Paid This Month</span>
+            <div class="metric-value-container">
+              <span class="value" id="paid-this-month">0</span>
+              <span class="divider">/</span>
+              <span class="value total-count" id="total-members-limit">5</span>
+            </div>
+            <span class="metric-subtext" id="current-month-name">June 2026</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ledger and Action Row -->
+      <div class="content-row">
+        
+        <!-- Left Side: Member Ledger -->
+        <section class="ledger-section card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2>Family Savings Ledger</h2>
+              <p>Track monthly payments and remaining balance of each family member</p>
+            </div>
+            <div class="card-actions">
+              <button id="open-payment-modal-btn" class="btn btn-primary">
+                <i data-lucide="plus-circle"></i> Record Payment
+              </button>
+              <button id="open-member-modal-btn" class="btn btn-secondary">
+                <i data-lucide="user-plus"></i> Add Member
+              </button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Family Member</th>
+                  <th class="text-center">Monthly Contributions Track</th>
+                  <th class="text-right">Total Contributed</th>
+                  <th class="text-right">Remaining Due</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-body">
+                <!-- Javascript will populate this -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Right Side: Destination Planner -->
+        <section class="planner-section card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2>Safar Planner</h2>
+              <p>Indian destinations budget tracker based on current pool savings</p>
+            </div>
+          </div>
+          
+          <div class="destinations-list" id="destinations-list">
+            <!-- Javascript will populate this -->
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: Record Payment -->
+  <div class="modal-overlay" id="payment-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Record Family Payment</h3>
+        <button class="close-modal-btn" data-close="payment-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="payment-form" class="modal-form">
+        <div class="form-group">
+          <label for="payment-member">Select Family Member</label>
+          <select id="payment-member" required>
+            <!-- Options dynamically added -->
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Select Saving Month</label>
+          <div class="months-grid-selector" id="payment-months-grid">
+            <!-- 6 or 9 months will be rendered as checkboxes/radio buttons -->
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="payment-amount">Payment Amount (₹)</label>
+          <div class="input-with-symbol large">
+            <span class="currency-symbol">₹</span>
+            <input type="number" id="payment-amount" value="1000" min="0" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="payment-note">Your Name / Message (loads in GPay)</label>
+          <input type="text" id="payment-note" placeholder="e.g. Rajani Month 1" />
+        </div>
+
+        <!-- UPI QR and Launcher Block -->
+        <div class="upi-payment-block" id="upi-payment-block" style="border-top: 1px dashed var(--border-color); padding-top: 16px; margin-top: 16px; text-align: center;">
+          <label style="font-weight: 700; color: var(--accent-gold); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px;">
+            <i data-lucide="qr-code" style="width: 16px; height: 16px;"></i> UPI Scan & Pay
+          </label>
+          <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 12px;">
+            Scan QR code on desktop or click button on mobile to pay directly to <strong>nprasant@okhdfcbank</strong>.
+          </p>
+          
+          <!-- QR Code Image -->
+          <div class="upi-qr-container" style="background: white; padding: 10px; border-radius: var(--radius-md); display: inline-block; margin-bottom: 12px;">
+            <img id="upi-qr-image" src="" alt="UPI QR Code" style="display: block; width: 160px; height: 160px;">
+          </div>
+
+          <!-- Mobile UPI launcher -->
+          <div style="margin-bottom: 12px;">
+            <a id="upi-mobile-link" href="#" class="btn btn-primary" style="justify-content: center; width: 100%; text-decoration: none;">
+              <i data-lucide="external-link"></i> Pay via GPay / PhonePe / Paytm
+            </a>
+          </div>
+        </div>
+
+        <div class="form-actions" style="border-top: 1px solid var(--border-color); padding-top: 16px;">
+          <button type="button" class="btn btn-secondary" data-close="payment-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="payment-submit-btn">Confirm Payment & Send Receipt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Family Member -->
+  <div class="modal-overlay" id="member-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Add Family Member</h3>
+        <button class="close-modal-btn" data-close="member-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="member-form" class="modal-form">
+        <div class="form-group">
+          <label for="member-name">Member's Full Name</label>
+          <input type="text" id="member-name" placeholder="e.g., Ramesh Kumar" required />
+        </div>
+
+        <div class="form-group">
+          <label>Choose Avatar Color</label>
+          <div class="avatar-colors-picker">
+            <label class="color-swatch purple active">
+              <input type="radio" name="avatar-color" value="purple" checked>
+              <span class="swatch-circle" style="background: linear-gradient(135deg, #8b5cf6, #4f46e5)"></span>
+            </label>
+            <label class="color-swatch gold">
+              <input type="radio" name="avatar-color" value="gold">
+              <span class="swatch-circle" style="background: linear-gradient(135deg, #fbbf24, #d97706)"></span>
+            </label>
+            <label class="color-swatch emerald">
+              <input type="radio" name="avatar-color" value="emerald">
+              <span class="swatch-circle" style="background: linear-gradient(135deg, #10b981, #059669)"></span>
+            </label>
+            <label class="color-swatch pink">
+              <input type="radio" name="avatar-color" value="pink">
+              <span class="swatch-circle" style="background: linear-gradient(135deg, #ec4899, #be185d)"></span>
+            </label>
+            <label class="color-swatch cyan">
+              <input type="radio" name="avatar-color" value="cyan">
+              <span class="swatch-circle" style="background: linear-gradient(135deg, #06b6d4, #0891b2)"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" data-close="member-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Backup & Sync Manager -->
+  <div class="modal-overlay" id="backup-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Data Backup & Synchronization</h3>
+        <button class="close-modal-btn" data-close="backup-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-info-text">
+          TripVault saves your ledger locally on your browser. To transfer this data to another device or share it with family members, copy the backup code below, or paste a backup code from another device to restore.
+        </p>
+
+        <div class="form-group">
+          <label for="backup-code-textarea">Ledger Backup Code</label>
+          <textarea id="backup-code-textarea" rows="8" readonly title="Copy this backup code"></textarea>
+        </div>
+
+        <div class="backup-actions">
+          <button id="copy-backup-btn" class="btn btn-secondary">
+            <i data-lucide="copy"></i> Copy Backup Code
+          </button>
+          <button id="import-btn-trigger" class="btn btn-primary">
+            <i data-lucide="upload"></i> Restore from Code
+          </button>
+        </div>
+
+        <div style="margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+          <label style="font-size: 11px; font-weight: 600; color: var(--warning); display: block; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.8px;">Danger Zone</label>
+          <button id="reset-ledger-btn" class="btn btn-danger" style="width: 100%; justify-content: center;">
+            <i data-lucide="trash-2"></i> Reset Ledger to Start Fresh
+          </button>
+        </div>
+
+        <div class="restore-form-container hidden" id="restore-form-container">
+          <div class="form-group">
+            <label for="import-code-textarea">Paste Backup Code Here</label>
+            <textarea id="import-code-textarea" rows="6" placeholder="Paste JSON code here..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button id="cancel-restore-btn" type="button" class="btn btn-secondary">Cancel</button>
+            <button id="confirm-restore-btn" type="button" class="btn btn-danger">Confirm & Overwrite Ledger</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript file -->
+  <script src="app.js"></script>
+</body>
+</html>
